@@ -236,30 +236,19 @@
     });
   }
 
-  /* --- Quà: nút "Tải về" chạy hiệu ứng tải giả rồi hiện dấu tích xanh --- */
+  /* --- Quà: nút "Tải về" tải file THẬT (thẻ <a download>), rồi hiện dấu tích xanh --- */
   const checkSVG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const DOWNLOAD_MS = 1800; // thời gian chạy thanh tải giả
 
-  function fakeDownload(li, btn, label) {
-    btn.disabled = true;
-    btn.classList.add('loading');
-    const t0 = performance.now();
-    const id = setInterval(() => {
-      const p = Math.min(1, (performance.now() - t0) / DOWNLOAD_MS);
-      const pct = Math.round(p * 100);
-      btn.style.setProperty('--p', pct + '%');
-      btn.textContent = 'Đang tải ' + pct + '%';
-      if (p >= 1) {
-        clearInterval(id);
-        li.classList.add('done');
-        btn.replaceWith(Object.assign(document.createElement('span'), {
-          className: 'gift-done',
-          innerHTML: checkSVG + '<span>Đã tải về</span>',
-        }));
-        showToast('✓ Đã tải về thành công: ' + label);
-      }
-    }, 60);
-    state.procTimers.push(id); // bị huỷ khi đóng/mở lại modal
+  function markDownloaded(li, link, label) {
+    li.classList.add('done');
+    link.replaceWith(Object.assign(document.createElement('a'), {
+      className: 'gift-done',
+      href: link.href,
+      download: link.download,
+      title: 'Bấm để tải lại',
+      innerHTML: checkSVG + '<span>Đã tải về</span>',
+    }));
+    showToast('✓ Đã tải về thành công: ' + label);
   }
 
   function renderGifts(tier) {
@@ -271,12 +260,14 @@
       const name = document.createElement('span');
       name.className = 'gift-name';
       name.textContent = g.label;
-      const btn = document.createElement('button');
-      btn.type = 'button';
+      const btn = document.createElement('a');
       btn.className = 'btn btn-primary gift-btn';
+      btn.href = g.url;
+      btn.download = g.filename;
       btn.textContent = 'Tải về';
       btn.setAttribute('aria-label', 'Tải về ' + g.label);
-      btn.addEventListener('click', () => fakeDownload(li, btn, g.label));
+      // Trình duyệt tự tải file qua href/download; ở đây chỉ đổi giao diện sang dấu tích xanh.
+      btn.addEventListener('click', () => setTimeout(() => markDownloaded(li, btn, g.label), 400));
       li.append(name, btn);
       list.appendChild(li);
     });

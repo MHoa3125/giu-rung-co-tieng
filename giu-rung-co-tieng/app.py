@@ -8,18 +8,23 @@ GIỮ RỪNG CÓ TIẾNG – Crowdfunding Prototype (mô phỏng, phục vụ h�
 """
 import os
 
-from flask import Flask, render_template
+from flask import Flask, render_template, url_for
 
 app = Flask(__name__)
+app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0   # demo: thay ảnh/CSS/JS xong tải lại trang là thấy ngay, không bị trình duyệt giữ bản cũ
 
 # --------------------------------------------------------------------------- #
 # CẤU HÌNH DỮ LIỆU DEMO – SINH VIÊN CHỈNH Ở ĐÂY
 # --------------------------------------------------------------------------- #
 # --- QUÀ HIỂN THỊ Ở MÀN HÌNH "HOÀN TẤT" ---
-# Nút "Tải về" chỉ chạy hiệu ứng tải trên giao diện rồi hiện dấu tích xanh
-# "Đã tải về thành công" (không tải file thật). Muốn đổi tên quà: sửa "label".
-GIFT_WALLPAPERS = [{"label": f"Hình nền điện thoại {i}", "kind": "image"} for i in (1, 2, 3)]
-GIFT_EBOOK = {"label": "E-book “Làm quen với tê tê”", "kind": "ebook"}
+# Quà tải về THẬT: file nằm trong static/downloads/. Nút "Tải về" tải đúng file này.
+# Đổi quà: thay file cùng tên trong static/downloads/ (hoặc sửa "file"/"label" bên dưới).
+GIFT_WALLPAPERS = [
+    {"label": "Hình nền 1 – Nhận diện", "kind": "image", "file": "downloads/wallpaper-1-nhan-dien.png"},
+    {"label": "Hình nền 2 – Nhận thức", "kind": "image", "file": "downloads/wallpaper-2-nhan-thuc.png"},
+    {"label": "Hình nền 3 – Hành động", "kind": "image", "file": "downloads/wallpaper-3-hanh-dong.png"},
+]
+GIFT_EBOOK = {"label": "E-book “Làm quen với tê tê”", "kind": "ebook", "file": "downloads/Lam-quen-voi-Te-Te.pdf"}
 
 
 # --- ẢNH PHẦN "CÂU CHUYỆN" (ví dụ: poster của dự án / ảnh thật) ---
@@ -121,23 +126,56 @@ def format_num(value):
     return f"{int(value):,}".replace(",", ".")
 
 
+def _find_download(rel):
+    """Tìm file quà trong static/, không phân biệt hoa/thường và dấu gạch ngang/gạch dưới
+    (vd 'wallpaper-1-nhan-dien.png' khớp 'wallpaper_1_nhan_dien.png'). Không thấy -> trả đường dẫn gốc."""
+    import re
+    norm = lambda n: re.sub(r"[^a-z0-9]", "", os.path.splitext(n)[0].lower())
+    ext = os.path.splitext(rel)[1].lower()
+    want = norm(os.path.basename(rel))
+    root = os.path.join(app.static_folder)
+    exact = os.path.join(root, rel)
+    if os.path.isfile(exact):
+        return rel
+    hits = []
+    for d, _, files in os.walk(root):
+        for f in files:
+            if os.path.splitext(f)[1].lower() == ext and norm(f) == want:
+                hits.append(os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/"))
+    hits.sort(key=lambda h: (not h.startswith("downloads/"), len(h)))
+    return hits[0] if hits else rel
+
+
 def _find_static_image(base):
     """Tìm ảnh theo tên (không cần đuôi): static/<base>.(jpg|jpeg|png|webp).
-    Chịu được tên file bị thừa đuôi (vd. forest-bg.jpg.jpg do Windows ẩn đuôi) hoặc có thêm hậu tố như "forest-bg (1).jpg".
+    - Chịu được tên file thừa đuôi (vd. forest-bg.jpg.jpg do Windows ẩn đuôi) hoặc có hậu tố như "forest-bg (1).jpg".
+    - Nếu không thấy ở đúng thư mục thì tìm tiếp ở mọi thư mục con của static/images/ (phòng khi đặt nhầm chỗ).
     Trả về đường dẫn tính từ static/ hoặc None."""
-    folder = os.path.join(app.static_folder, os.path.dirname(base))
-    stem = os.path.basename(base)
-    if not os.path.isdir(folder):
-        return None
     exts = (".jpg", ".jpeg", ".png", ".webp")
-    names = sorted(os.listdir(folder))
-    # ưu tiên tên chuẩn, sau đó mới tới tên có thừa đuôi/hậu tố
-    for name in names:
-        if name.lower() in [stem.lower() + e for e in exts]:
-            return os.path.join(os.path.dirname(base), name).replace(os.sep, "/")
-    for name in names:
-        if name.lower().startswith(stem.lower()) and name.lower().endswith(exts):
-            return os.path.join(os.path.dirname(base), name).replace(os.sep, "/")
+    stem = os.path.basename(base).lower()
+
+    def scan(folder):
+        if not os.path.isdir(folder):
+            return None
+        names = sorted(os.listdir(folder))
+        for name in names:                                  # ưu tiên tên chuẩn
+            if name.lower() in [stem + e for e in exts]:
+                return name
+        for name in names:                                  # rồi tới tên thừa đuôi/hậu tố
+            if name.lower().startswith(stem) and name.lower().endswith(exts):
+                return name
+        return None
+
+    expected = os.path.join(app.static_folder, os.path.dirname(base))
+    hit = scan(expected)
+    if hit:
+        return os.path.join(os.path.dirname(base), hit).replace(os.sep, "/")
+    images_root = os.path.join(app.static_folder, "images")
+    for root, _dirs, _files in os.walk(images_root):
+        hit = scan(root)
+        if hit:
+            rel = os.path.relpath(os.path.join(root, hit), app.static_folder)
+            return rel.replace(os.sep, "/")
     return None
 
 
@@ -180,7 +218,13 @@ def build_context():
 
     # Quà hiển thị sau khi ủng hộ (chỉ cần nhãn)
     def _downloads(items):
-        return [{"label": g["label"], "kind": g["kind"]} for g in items]
+        out = []
+        for g in items:
+            f = _find_download(g["file"])
+            out.append({"label": g["label"], "kind": g["kind"],
+                        "url": url_for("static", filename=f),
+                        "filename": os.path.basename(f)})
+        return out
 
     # Cấu hình gửi xuống JavaScript
     c["js_config"] = {
