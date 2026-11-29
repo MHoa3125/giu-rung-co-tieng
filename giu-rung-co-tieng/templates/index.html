@@ -424,6 +424,23 @@
       </div>
     </section>
 
+    <!-- ================= HƯỚNG DẪN ỦNG HỘ ================= -->
+    <section class="section has-roam" id="how" data-nav="#funds" data-label="Cách hoạt động">
+      <div class="container narrow-head">
+        <p class="eyebrow dark">Hướng dẫn ủng hộ</p>
+        <h2>Ủng hộ trong 3 bước</h2>
+        <p class="section-lead">Chỉ mất vài phút để đồng hành cùng dự án.</p>
+      </div>
+      <div class="container steps">
+        <div class="step reveal"><span class="step-num">1</span><h3>Chọn mức ủng hộ</h3><p>Nhấn “Ủng hộ dự án”, sau đó chọn 30.000 VNĐ hoặc 70.000 VNĐ.</p></div>
+        <div class="step reveal"><span class="step-num">2</span><h3>Chuyển khoản</h3><p>Quét mã hoặc chuyển khoản theo thông tin hiển thị, nhớ ghi đúng nội dung chuyển khoản.</p></div>
+        <div class="step reveal"><span class="step-num">3</span><h3>Xác nhận “Tôi đã ủng hộ”</h3><p>Hệ thống đối chiếu giao dịch, cập nhật tiến độ gọi vốn và gửi lời cảm ơn đến bạn.</p></div>
+      </div>
+        <!-- Tê tê chạy chéo qua nội dung section này khi cuộn rồi nằm ở góc dưới trái/phải (chỉ desktop).
+         data-dir: rl = phải→trái, lr = trái→phải; data-roll: ảnh cuộn tròn sẽ lăn. Đổi ảnh: thay file trong static/images/pangolin/roam/ -->
+    <img class="roam" src="{{ url_for('static', filename='images/pangolin/roam/curled-pink.png') }}" alt="" aria-hidden="true" loading="lazy" width="150" height="157" style="--w: 150px" data-dir="rl" data-roll>
+    </section>
+
     <!-- ================= CÁC MỨC ĐÓNG GÓP ================= -->
     <section class="section section-cream" id="tiers" data-nav="#rewards" data-label="Mức ủng hộ">
       <div class="container narrow-head">
@@ -509,22 +526,6 @@
       </div>
     </section>
 
-    <!-- ================= HƯỚNG DẪN ỦNG HỘ ================= -->
-    <section class="section has-roam" id="how" data-nav="#rewards" data-label="Cách hoạt động">
-      <div class="container narrow-head">
-        <p class="eyebrow dark">Hướng dẫn ủng hộ</p>
-        <h2>Ủng hộ trong 3 bước</h2>
-        <p class="section-lead">Chỉ mất vài phút để đồng hành cùng dự án.</p>
-      </div>
-      <div class="container steps">
-        <div class="step reveal"><span class="step-num">1</span><h3>Chọn mức ủng hộ</h3><p>Nhấn “Ủng hộ dự án”, sau đó chọn 30.000 VNĐ hoặc 70.000 VNĐ.</p></div>
-        <div class="step reveal"><span class="step-num">2</span><h3>Chuyển khoản</h3><p>Quét mã hoặc chuyển khoản theo thông tin hiển thị, nhớ ghi đúng nội dung chuyển khoản.</p></div>
-        <div class="step reveal"><span class="step-num">3</span><h3>Xác nhận “Tôi đã ủng hộ”</h3><p>Hệ thống đối chiếu giao dịch, cập nhật tiến độ gọi vốn và gửi lời cảm ơn đến bạn.</p></div>
-      </div>
-        <!-- Tê tê chạy chéo qua nội dung section này khi cuộn rồi nằm ở góc dưới trái/phải (chỉ desktop).
-         data-dir: rl = phải→trái, lr = trái→phải; data-roll: ảnh cuộn tròn sẽ lăn. Đổi ảnh: thay file trong static/images/pangolin/roam/ -->
-    <img class="roam" src="{{ url_for('static', filename='images/pangolin/roam/curled-pink.png') }}" alt="" aria-hidden="true" loading="lazy" width="150" height="157" style="--w: 150px" data-dir="rl" data-roll>
-    </section>
     <!-- ================= NGUỒN THAM KHẢO & LƯU Ý ================= -->
     <section class="section section-cream" id="sources" data-nav="#rewards" data-label="Nguồn tham khảo">
       <div class="container narrow-head">
